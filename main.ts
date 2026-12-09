@@ -18,23 +18,30 @@ const recipe =
   "vanilla/vetiver/tonka/opoponax). Rest dark 14d, shake daily. " +
   "Patch-test; avoid eyes/flame.";
 
-const length = [...recipe].length;
-if (length < 1 || length > 280) {
-  throw new Error(`gate: entry.txt must be 1-280 characters, got ${length}`);
-}
-for (const required of [
-  "orange blossom",
-  "Turkish rose",
-  "opoponax",
-  "14d",
-  "Patch-test",
-]) {
-  if (!recipe.includes(required)) {
-    throw new Error(`recipe must state ${required}`);
+function assertGate(text: string): void {
+  const length = [...text].length;
+  if (length < 1 || length > 280) {
+    throw new Error(`gate: entry.txt must be 1-280 characters, got ${length}`);
+  }
+  if (text !== text.trim() || text.includes("\n")) {
+    throw new Error("recipe must be a single trimmed line");
+  }
+  for (const required of [
+    "orange blossom",
+    "Turkish rose",
+    "opoponax",
+    "14d",
+    "Patch-test",
+  ]) {
+    if (!text.includes(required)) {
+      throw new Error(`recipe must state ${required}`);
+    }
   }
 }
+
+assertGate(recipe);
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), recipe + "\n", "utf8");
-console.log(`entry.txt written: ${length} characters`);
+console.log(`entry.txt written: ${[...recipe].length} characters`);
